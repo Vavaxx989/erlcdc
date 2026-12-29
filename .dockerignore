@@ -3,5 +3,6 @@
 .env
 node_modules
 dist
+web-dist
 data
 npm-debug.log*

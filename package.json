@@ -1,20 +1,41 @@
 {
-  "name": "discord-ts-bot-erlc",
-  "version": "1.0.0",
+  "name": "vavax-relay",
+  "version": "0.1.0",
   "private": true,
-  "description": "discord erlc bot.",
+  "type": "module",
+  "description": "Vavax Relay internal discussion network",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "start": "node dist/index.js",
-    "dev": "tsx watch src/index.ts"
+    "build": "tsc -p tsconfig.server.json && tsc -p tsconfig.web.json && vite build",
+    "start": "node dist/server.js",
+    "dev:api": "tsx watch src/server.ts",
+    "dev:web": "vite --host 0.0.0.0"
   },
   "dependencies": {
-    "discord.js": "^14.21.0",
-    "dotenv": "^16.6.1"
+    "argon2": "^0.41.1",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "@types/connect-pg-simple": "^7.0.3",
+    "@types/express": "^4.17.21",
+    "@types/express-session": "^1.18.2",
     "@types/node": "^22.15.30",
+    "@types/pg": "^8.15.4",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.7",
     "tsx": "^4.20.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }

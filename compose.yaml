@@ -1,14 +1,45 @@
 services:
-  bot:
-    image: ${GHCR_IMAGE:-discord-ts-bot:local}
+  web:
+    image: ${GHCR_IMAGE:-vavax-relay:local}
     build: .
-    container_name: discord-ts-bot
+    container_name: vavax-relay
     restart: unless-stopped
-    env_file:
-      - .env
+    env_file: .env
     environment:
-      DATA_DIR: /app/data
-    volumes:
-      - ./data:/app/data
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-relay}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-vavax_relay}
+      APP_BASE_URL: ${APP_BASE_URL:-https://relay.vavax.fr}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
     init: true
-    stop_grace_period: 20s
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  db:
+    image: postgres:17-alpine
+    container_name: vavax-relay-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vavax_relay}
+      POSTGRES_USER: ${POSTGRES_USER:-relay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - relay_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 10s
+
+volumes:
+  relay_postgres:

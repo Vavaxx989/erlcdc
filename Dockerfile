@@ -1,18 +1,23 @@
-FROM node:24-alpine AS build
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY tsconfig.json ./
+COPY tsconfig.server.json tsconfig.web.json vite.config.ts ./
+COPY migrations ./migrations
 COPY src ./src
+COPY web ./web
 RUN npm run build
 
-FROM node:24-alpine AS runtime
+FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production
-ENV DATA_DIR=/app/data
+ENV PORT=3000
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
-RUN mkdir -p /app/data && chown -R node:node /app
+COPY --from=build /app/web-dist ./web-dist
+COPY --from=build /app/migrations ./migrations
+RUN chown -R node:node /app
 USER node
-CMD ["node", "dist/index.js"]
+EXPOSE 3000
+CMD ["node", "dist/server.js"]

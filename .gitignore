@@ -1,5 +1,7 @@
 .env
 node_modules/
 dist/
+web-dist/
+coverage/
 data/
 npm-debug.log*

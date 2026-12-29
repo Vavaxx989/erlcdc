@@ -94,8 +94,8 @@ async function handleCommand(interaction: ChatInputCommandInteraction): Promise<
 async function main(): Promise<void> {
   await loadStore();
 
-  const rest = new REST({ version: "10" }).setToken(token);
-  await rest.put(Routes.applicationCommands(clientId), { body: commands });
+  const rest = new REST({ version: "10" }).setToken(token!);
+  await rest.put(Routes.applicationCommands(clientId!), { body: commands });
   console.log("Registered global slash commands.");
 
   const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -114,7 +114,7 @@ async function main(): Promise<void> {
     }
   });
 
-  await client.login(token);
+  await client.login(token!);
 }
 
 main().catch((error: unknown) => {

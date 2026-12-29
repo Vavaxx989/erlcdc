@@ -204,6 +204,10 @@ app.post("/api/auth/logout", asyncRoute(async (req, res) => {
 }));
 
 app.get("/api/me", requireAuth, (req, res) => res.json({ user: (req as AuthedRequest).user }));
+app.get("/api/users", requireAuth, asyncRoute(async (_req, res) => {
+  const { rows } = await pool.query("SELECT id, email, display_name, role FROM users ORDER BY display_name");
+  return res.json({ users: rows.map(publicUser) });
+}));
 
 app.post("/api/auth/change-password", requireAuth, loginLimiter, asyncRoute(async (req, res) => {
   const parsed = z.object({ currentPassword: z.string().min(1).max(128), newPassword: passwordSchema }).safeParse(req.body);
